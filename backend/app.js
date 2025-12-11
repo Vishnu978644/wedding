@@ -1,5 +1,9 @@
 import express from "express";
 import mongoose from "mongoose";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import path from "path";
+import { WED_URL } from "./config.js";
 
 import typeroute from "./routes/typeRoutes.js";
 import galleryroute from "./routes/galleryRoute.js";
@@ -24,27 +28,27 @@ import contactrouter from "./routes/contactRoute.js";
 import clientrouter from "./routes/clientRoute.js";
 import userrouter from "./routes/userRoute.js";
 
-import { WED_URL } from "./config.js";
-import cors from "cors";
-import cookieParser from "cookie-parser";
-import path from "path";
-
 const app = express();
 
-// ⭐ FIXED CORS (NO "*") ⭐
+// ⭐ CORS (local + vercel)
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://client-wed.vercel.app/"
+];
+
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: allowedOrigins,
     credentials: true,
   })
 );
 
-// ⭐ Middlewares
+// Middlewares
 app.use(cookieParser());
 app.use(express.json());
 app.use("/uploads", express.static(path.join("./uploads")));
 
-// ⭐ Routes
+// Routes
 app.use("/type", typeroute);
 app.use("/gallery", galleryroute);
 app.use("/bgallery", bgalleryroute);
@@ -74,8 +78,8 @@ mongoose
   .then(() => console.log("MongoDB connected"))
   .catch((err) => console.error("MongoDB error:", err));
 
-// ⭐ PORT inside app.js
-const PORT = 5000;
+// ⭐ Port (Render assigns automatically)
+const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
   console.log(`Backend running on http://localhost:${PORT}`);
